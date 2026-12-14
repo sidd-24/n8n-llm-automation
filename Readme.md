@@ -35,6 +35,18 @@ destination  result
 Return urgent result
 ```
 
+## Results
+
+Two test requests run through the workflow in n8n.
+
+**Normal request.** The request is not classified as urgent, so it takes the `false` branch and the result goes straight back to the caller.
+
+![Normal request: Urgent? is false, Return Normal Result](docs/Screenshot_Workflow_Normal_Result.png)
+
+**Urgent request.** The request is classified as `urgent`, so it is first sent to the destination endpoint and then returned.
+
+![Urgent request: Urgent? is true, Send Urgent Item, Return Urgent Result](docs/Screenshot_Workflow_Urgent_Result.png)
+
 ## What the Workflow Does
 
 1. The `Support Webhook` node accepts a JSON `POST` request.
@@ -57,7 +69,9 @@ n8n-llm-automation/
 ├── workflow/
 │   └── groq-support-classifier.json
 ├── docs/
-│   └── setup.md
+│   ├── setup.md
+│   ├── Screenshot_Workflow_Normal_Result.png
+│   └── Screenshot_Workflow_Urgent_Result.png
 ├── .env.example
 ├── .gitignore
 ├── docker-compose.yml
@@ -417,23 +431,6 @@ The webhook accepts `POST`, not `GET`. Use `curl`, PowerShell, Postman, or anoth
 - Add input validation and rate limiting for production use.
 - Use HTTPS and restrict the destination endpoint.
 - Avoid sending sensitive customer data to an external LLM unless your data-handling requirements permit it.
-
-
-## Workflow Screenshot
-
-Capture the n8n canvas after arranging the nodes from left to right and save the image as:
-
-```text
-docs/workflow-screenshot.png
-```
-
-Then add this section to the README:
-
-```markdown
-## Workflow Screenshot
-
-![n8n workflow](docs/workflow-screenshot.png)
-```
 
 ## Future Improvements
 
