@@ -80,11 +80,10 @@ Docker Desktop must be running before starting n8n.
 Create a file named `.env` in the project root. Do not commit this file.
 
 ```env
-GROQ_API_KEY=gsk_your_real_groq_api_key
 DESTINATION_URL=https://your-destination-endpoint.example.com
 ```
 
-`GROQ_API_KEY` is used by the Groq HTTP Request node through the n8n Header Auth credential.
+The Groq API key is not read from `.env`. It goes into an n8n Header Auth credential (see [Configure the Groq Credential](#configure-the-groq-credential)), so it never appears in the exported workflow.
 
 `DESTINATION_URL` is the REST endpoint that receives urgent classifications.
 
