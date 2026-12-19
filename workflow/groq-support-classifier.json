@@ -5,6 +5,7 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "support-intake",
+        "authentication": "headerAuth",
         "responseMode": "responseNode"
       },
       "id": "webhook",

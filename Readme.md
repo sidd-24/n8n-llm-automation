@@ -243,8 +243,18 @@ The `Support Webhook` node must use:
 ```text
 HTTP Method: POST
 Path: support-intake
+Authentication: Header Auth
 Respond: Using Respond to Webhook Node
 ```
+
+The webhook only accepts requests that carry a shared secret, so nobody who merely knows the URL can trigger paid LLM calls. Create a second **Header Auth** credential for it (not the Groq one) and select it on `Support Webhook`:
+
+```text
+Name: X-Webhook-Token
+Value: a long random secret
+```
+
+Every request must send this header. Requests without it, or with a wrong value, are rejected with `403`.
 
 The test URL is:
 
@@ -269,6 +279,7 @@ Start a test execution in n8n, then run:
 ```bash
 curl -X POST "http://localhost:5678/webhook-test/support-intake" \\
 	-H "Content-Type: application/json" \\
+	-H "X-Webhook-Token: your-webhook-secret" \\
 	-d '{
 		"request_id": "ticket-1001",
 		"customer_email": "customer@example.com",
@@ -287,6 +298,7 @@ Expected behavior for a normal request:
 ```bash
 curl -X POST "http://localhost:5678/webhook-test/support-intake" \\
 	-H "Content-Type: application/json" \\
+	-H "X-Webhook-Token: your-webhook-secret" \\
 	-d '{
 		"request_id": "ticket-1002",
 		"customer_email": "customer@example.com",
@@ -326,6 +338,7 @@ Invoke-RestMethod `
 	-Method Post `
 	-Uri "http://localhost:5678/webhook-test/support-intake" `
 	-ContentType "application/json" `
+	-Headers @{ "X-Webhook-Token" = "your-webhook-secret" } `
 	-Body $body
 ```
 
@@ -427,7 +440,7 @@ The webhook accepts `POST`, not `GET`. Use `curl`, PowerShell, Postman, or anoth
 - Never commit a Groq API key in the workflow JSON.
 - Do not share screenshots containing credentials.
 - Revoke any key that was exposed in terminal output, screenshots, or public repositories.
-- Use webhook authentication before exposing n8n outside your local machine.
+- Keep the webhook secret private and rotate it if it leaks; the webhook rejects requests without it.
 - Add input validation and rate limiting for production use.
 - Use HTTPS and restrict the destination endpoint.
 - Avoid sending sensitive customer data to an external LLM unless your data-handling requirements permit it.
@@ -435,7 +448,6 @@ The webhook accepts `POST`, not `GET`. Use `curl`, PowerShell, Postman, or anoth
 ## Future Improvements
 
 - Replace Webhook.site with email, Google Sheets, Slack, a database, or a ticketing system.
-- Add webhook authentication.
 - Validate the incoming schema before calling Groq.
 - Add retries and error handling for Groq and the destination API.
 - Store results in a database for reporting.
