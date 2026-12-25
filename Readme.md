@@ -69,9 +69,11 @@ Seven tests take the LLM request and the code out of the workflow file and run t
 
 On 24 December 2026 I also ran the workflow in n8n 2.50.19 with a fake Groq server. The 11 requests included a wrong secret, an answer that isn't JSON, an unknown priority and a destination that was down. In each case the caller got the right result or an error.
 
+On 25 December 2026 a normal and an urgent request also ran through the real Groq API with `openai/gpt-oss-120b`. Both were classified as expected, and only the urgent one was sent on to the destination.
+
 ## Limitations
 
-- The current version hasn't run with the real Groq API yet. The screenshots are from August 2026, with an earlier model.
+- The real Groq API was only tested with those two requests. The screenshots are from August 2026, with an earlier model.
 - I haven't measured how often the LLM picks the right category and priority.
 - Nothing is sent a second time. If Groq or the destination is down, the caller gets an error and has to repeat the request.
 - Personal data inside the message text still goes to Groq.
